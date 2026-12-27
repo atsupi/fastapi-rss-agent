@@ -13,9 +13,8 @@ from src.app import app
 )
 def test_invocations_live_bedrock_summary() -> None:
     client = TestClient(app)
-    payload = {
-        "prompt": "https://aws.amazon.com/jp/blogs/news/feed/ のAWS最新情報を3件取得して要約してください。"
-    }
+    feed_url = "https://aws.amazon.com/jp/blogs/news/feed/"
+    payload = {"prompt": f"{feed_url} のAWS最新情報を3件取得して要約してください。"}
 
     response = client.post("/invocations", json=payload)
 

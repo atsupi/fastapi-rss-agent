@@ -41,7 +41,10 @@ def fetch_rss_feed(url: str, limit: int = 5) -> str:
         published = str(entry.get("published", entry.get("updated", "日時不明")))
         summary = str(entry.get("summary", ""))[:100]
         results.append(
-            f"{i}. {title}\n   - リンク: {link}\n   - 公開日: {published}\n   - 概要: {summary}...\n"
+            f"{i}. {title}\n"
+            f"   - リンク: {link}\n"
+            f"   - 公開日: {published}\n"
+            f"   - 概要: {summary}...\n"
         )
     return "\n".join(results)
 
