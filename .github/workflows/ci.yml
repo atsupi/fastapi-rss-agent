@@ -2,47 +2,53 @@ name: CI
 
 on:
   push:
-    branches: [ "main", "master" ]
+    branches: ["main"]
   pull_request:
-    branches: [ "main", "master" ]
+    branches: ["main"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
-  lint-and-format:
-    name: Lint & Format (Ruff)
+  static-analysis:
+    name: Lint, Format & Type Check
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      # uv環境の高速なセットアップ（Node.js 24互換バージョン）
       - name: Set up uv
         uses: astral-sh/setup-uv@v5
         with:
-          version: "latest"
+          enable-cache: true
 
       - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
+        run: uv python install 3.12
 
-      # 1. 構文チェックと並び替えを自動修正（--fix）
-      - name: Run Ruff Check & Fix
-        run: uv run ruff check . --fix
+      - name: Install dependencies
+        run: uv sync --locked --dev
 
-      # 2. コードの見栄え（空行や折り返し）を自動修正
-      - name: Run Ruff Format Apply
-        run: uv run ruff format .
+      - name: Ruff lint check
+        run: uv run ruff check .
 
-      # 3. 最後に、完全にクリーンになったか最終確認
-      - name: Verify Lint & Format
-        run: |
-          uv run ruff check .
-          uv run ruff format --check .
+      - name: Ruff format check
+        run: uv run ruff format --check .
+
+      - name: Type check (mypy)
+        run: uv run mypy src
 
   test:
-    name: Run Tests (pytest)
+    name: Unit Tests (Python ${{ matrix.python-version }})
     runs-on: ubuntu-latest
-    needs: lint-and-format # 静的解析がパスした後にテストを実行
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.12", "3.13"]
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -50,22 +56,16 @@ jobs:
       - name: Set up uv
         uses: astral-sh/setup-uv@v5
         with:
-          version: "latest"
+          enable-cache: true
 
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
+      - name: Set up Python ${{ matrix.python-version }}
+        run: uv python install ${{ matrix.python-version }}
 
-      # pyproject.tomlに記載された依存関係を完全に同期（キャッシュが自動で効きます）
       - name: Install dependencies
-        run: uv sync
+        run: uv sync --locked --dev
 
-      # pytestの実行（カレントディレクトリとsrcをインポートパスに含めて実行）
-      - name: Run Pytest
+      - name: Run unit tests with coverage
         env:
           MODEL_ID: "jp.anthropic.claude-sonnet-4-6"
-          # 必要に応じてモック用の環境変数やテスト用AWSリージョンをここに定義
           AWS_DEFAULT_REGION: "ap-northeast-1"
-        run: |
-          PYTHONPATH=. uv run pytest
+        run: uv run pytest -m "not integration"

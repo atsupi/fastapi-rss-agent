@@ -1,0 +1,6 @@
+* text=auto
+
+# ロックファイル・自動生成物をGitHub Linguistの言語統計から除外
+uv.lock linguist-generated=true
+coverage.xml linguist-generated=true
+htmlcov/** linguist-generated=true
