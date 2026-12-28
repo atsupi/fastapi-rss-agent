@@ -66,3 +66,11 @@ def test_invocations_returns_502_when_agent_fails() -> None:
 
     assert response.status_code == 502
     assert "detail" in response.json()
+
+
+def test_health_check() -> None:
+    client = TestClient(app)
+    response = client.get("/health")
+
+    assert response.status_code == 200
+    assert response.json() == {"status": "ok"}
