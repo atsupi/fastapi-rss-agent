@@ -8,7 +8,7 @@ dependencies = [
     "fastapi>=0.161.1",
     "feedparser>=6.0.14",
     "httpx>=0.28.0",
-    "python-dotenv>=1.0.1",
+    "pydantic-settings>=2.7.0",
     "strands-agents>=1.62.0",
     "uvicorn>=0.54.0",
 ]
@@ -40,6 +40,7 @@ select = ["E", "F", "I", "UP", "B", "SIM", "S"]
 python_version = "3.10"
 strict = true
 disallow_untyped_decorators = false
+explicit_package_bases = true
 warn_return_any = true
 warn_unused_configs = true
 
