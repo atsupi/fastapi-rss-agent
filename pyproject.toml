@@ -52,7 +52,7 @@ ignore_missing_imports = true
 testpaths = ["tests"]
 python_files = ["test_*.py", "*_test.py"]
 pythonpath = ["."]
-addopts = "--cov=src --cov-report=term-missing"
+addopts = "--cov=src --cov-report=term-missing --cov-fail-under=80"
 markers = [
     "integration: marks tests requiring external network or AWS Bedrock access",
 ]
