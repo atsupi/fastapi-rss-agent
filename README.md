@@ -95,12 +95,12 @@ docker run --rm -p 8000:8000 --env-file .env fastapi-rss-agent:local
 
 ```bash
 # ヘルスチェック
-curl [http://127.0.0.1:8000/health](http://127.0.0.1:8000/health)
+curl http://127.0.0.1:8000/health
 
 # RSS 要約リクエスト（prompt または message を指定）
-curl -X POST [http://127.0.0.1:8000/invocations](http://127.0.0.1:8000/invocations) \
+curl -X POST http://127.0.0.1:8000/invocations \
   -H "Content-Type: application/json" \
-  -d '{"prompt": "[https://aws.amazon.com/jp/blogs/news/feed/](https://aws.amazon.com/jp/blogs/news/feed/) の最新記事を3件要約してください。"}'
+  -d '{"prompt": "https://aws.amazon.com/jp/blogs/news/feed/ の最新記事を3件要約してください。"}'
 ```
 
 ---
